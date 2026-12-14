@@ -27,7 +27,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Annotated as An
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import psutil
 from build.__main__ import build_package
@@ -195,22 +195,39 @@ class Index:
         url: str = defaults.DEFAULT_INDEX_URL,
         git_dir: Path = defaults.DEFAULT_REPO_DIR,
         dist_dir: Path = defaults.DEFAULT_DIST_DIR,
+        username: str = defaults.DEFAULT_INDEX_USERNAME,
+        password: str = defaults.DEFAULT_INDEX_PASSWORD,
     ) -> None:
         """Initialize the index.
 
         Parameters:
-            conf_path: The path to the configuration file.
+            url: The URL of the package index.
+            git_dir: The directory in which to clone the repositories.
+            dist_dir: The directory in which to store the distributions.
+            username: The username for index lookups and uploads.
+            password: The password for index lookups and uploads.
         """
         self.url: An[str, Doc("The URL of the index.")] = url
         self.git_dir: An[Path, Doc("The directory in which to clone the repositories.")] = git_dir
         self.dist_dir: An[Path, Doc("The directory in which to store the distributions.")] = dist_dir
+        self.username: An[str, Doc("The username for index lookups and uploads.")] = username
+        self.password: An[str, Doc("The password for index lookups and uploads.")] = password
 
         parsed = urlparse(url)
         self.port: An[int, Doc("The port of the index server.")] = parsed.port or 80
 
         self.dist_dir.mkdir(parents=True, exist_ok=True)
         self._git_cache = _GitCache(self.git_dir)
-        self._finder = PackageFinder(index_urls=[f"{self.url}/simple"])
+
+        # Unearth reads credentials from the lookup URL; Twine receives them separately for uploads.
+        path = parsed.path.rstrip("/")
+        if not path.endswith("/simple"):
+            path += "/simple"
+        netloc = parsed.netloc
+        if username or password:
+            netloc = f"{quote(username, safe='')}:{quote(password, safe='')}@{netloc.rsplit('@', maxsplit=1)[-1]}"
+        lookup_url = parsed._replace(netloc=netloc, path=f"{path}/").geturl()
+        self._finder = PackageFinder(index_urls=[lookup_url])
 
     def add(self, git_url: str, repo: str | None = None) -> None:
         """Add a repository to the index."""
@@ -364,8 +381,8 @@ class Index:
                     non_interactive=True,
                     skip_existing=True,
                     repository_url=self.url,
-                    username="",
-                    password="",
+                    username=self.username,
+                    password=self.password,
                     disable_progress_bar=True,
                     verbose=True,
                 ),

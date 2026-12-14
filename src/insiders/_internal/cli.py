@@ -368,9 +368,39 @@ class CommandIndexAdd:
         Doc("URL of the index to upload packages to."),
     ] = defaults.DEFAULT_INDEX_URL
 
+    username: An[
+        str,
+        cappa.Arg(
+            short=False,
+            long=True,
+            default=_FromConfig(Config.index_username),  # ty:ignore[invalid-argument-type]
+            show_default=f"{Config.index_username} or none",
+            group=_GROUP_OPTIONS,
+        ),
+        Doc("Username for index lookups and uploads."),
+    ] = defaults.DEFAULT_INDEX_USERNAME
+
+    password: An[
+        str,
+        cappa.Arg(
+            short=False,
+            long=True,
+            default=_FromConfig(Config.index_password),  # ty:ignore[invalid-argument-type]
+            show_default=f"{Config.index_password} or none",
+            group=_GROUP_OPTIONS,
+        ),
+        Doc("Password for index lookups and uploads."),
+    ] = defaults.DEFAULT_INDEX_PASSWORD
+
     def __call__(self) -> An[int, Doc("Return code.")]:
         """Run the command."""
-        index = Index(url=self.url, git_dir=self.sources_directory, dist_dir=self.distributions_directory)
+        index = Index(
+            url=self.url,
+            git_dir=self.sources_directory,
+            dist_dir=self.distributions_directory,
+            username=self.username,
+            password=self.password,
+        )
         for project in self.repositories:
             index.add(project if project.startswith("git@") else f"git@github.com:{project}")
         return 0
@@ -474,9 +504,39 @@ class CommandIndexUpdate:
         Doc("URL of the index to upload packages to."),
     ] = defaults.DEFAULT_INDEX_URL
 
+    username: An[
+        str,
+        cappa.Arg(
+            short=False,
+            long=True,
+            default=_FromConfig(Config.index_username),  # ty:ignore[invalid-argument-type]
+            show_default=f"{Config.index_username} or none",
+            group=_GROUP_OPTIONS,
+        ),
+        Doc("Username for index lookups and uploads."),
+    ] = defaults.DEFAULT_INDEX_USERNAME
+
+    password: An[
+        str,
+        cappa.Arg(
+            short=False,
+            long=True,
+            default=_FromConfig(Config.index_password),  # ty:ignore[invalid-argument-type]
+            show_default=f"{Config.index_password} or none",
+            group=_GROUP_OPTIONS,
+        ),
+        Doc("Password for index lookups and uploads."),
+    ] = defaults.DEFAULT_INDEX_PASSWORD
+
     def __call__(self) -> An[int, Doc("Return code.")]:
         """Run the command."""
-        index = Index(url=self.url, git_dir=self.sources_directory, dist_dir=self.distributions_directory)
+        index = Index(
+            url=self.url,
+            git_dir=self.sources_directory,
+            dist_dir=self.distributions_directory,
+            username=self.username,
+            password=self.password,
+        )
         index.update(self.repositories)
         return 0
 

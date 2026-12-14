@@ -38,6 +38,15 @@ insiders sponsors list --sponsor some-polar-account@polar
 insiders sponsors show some-github-user
 ```
 
+To use a private package index that requires authentication, pass credentials to `index add` or `index update`:
+
+```bash
+insiders index add namespace/project --url https://packages.example.com --username user --password password
+insiders index update --url https://packages.example.com --username user --password password
+```
+
+The credentials apply to package version lookups and uploads. You can also set `username` and `password` in the `[index]` configuration section. Command-line options override these values.
+
 Run `insiders -h` to see where the configuration file is found. Example configuration:
 
 ```toml
@@ -90,6 +99,10 @@ unconfirmed = "❔"
 
 # The URL of the index, local or remote.
 url = "http://localhost:31411"
+
+# Credentials for index lookups and uploads, if required.
+username = ""
+password = ""
 
 # Whether to start the index server in the background (when serving locally).
 start-in-background = true

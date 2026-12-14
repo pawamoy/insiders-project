@@ -105,6 +105,12 @@ class Config:
     index_url: str | Unset = config_field("index.url")
     """URL of the index server."""
 
+    index_username: str | Unset = config_field("index.username")
+    """Username for index lookups and uploads."""
+
+    index_password: str | Unset = config_field("index.password")
+    """Password for index lookups and uploads."""
+
     index_start_in_background: bool | Unset = config_field("index.start-in-background")
     """Whether to start the index server in the background."""
 

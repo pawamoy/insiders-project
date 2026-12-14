@@ -31,6 +31,8 @@ _APP_AUTHOR = _APP_NAME
 
 DEFAULT_PORT: An[int, Doc("The default index port.")] = 31411
 DEFAULT_INDEX_URL: An[str, Doc("The default index URL.")] = f"http://localhost:{DEFAULT_PORT}"
+DEFAULT_INDEX_USERNAME: An[str, Doc("The default index username.")] = ""
+DEFAULT_INDEX_PASSWORD: An[str, Doc("The default index password.")] = ""
 DEFAULT_REPO_DIR: An[Path, Doc("The default Git repository (clones) cache directory.")] = Path(
     user_cache_dir(_APP_NAME, _APP_AUTHOR),
 )
