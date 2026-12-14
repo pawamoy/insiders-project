@@ -92,7 +92,8 @@ def print_sponsors(
         if not account_name:
             account_name, platform = sponsor, "github"
         selected_sponsorships = [
-            sp for sp in selected_sponsorships
+            sp
+            for sp in selected_sponsorships
             if sp.account.name.casefold() == account_name.casefold() and sp.account.platform == platform.casefold()
         ]
         affected_users = {name for sp in selected_sponsorships for name in sp.beneficiaries}
@@ -149,7 +150,9 @@ def print_sponsors(
         table.add_column("Power", no_wrap=True)
         table.add_column("Sponsorships", no_wrap=True)
 
-        for index, (name, beneficiary) in enumerate(sorted(selected_users.items(), key=lambda item: item[0].lower()), 1):
+        for index, (name, beneficiary) in enumerate(
+            sorted(selected_users.items(), key=lambda item: item[0].lower()), 1
+        ):
             account = beneficiary.user
             url = f"[link={account.url}]{account.name}[/link]" if account.url else account.name
             linked_sponsorships = [

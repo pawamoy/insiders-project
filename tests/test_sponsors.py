@@ -58,7 +58,9 @@ polarfan = [{account = "bob", grant = false}, {account = "carol", grant = true}]
     monkeypatch.setenv("POLAR_TOKEN", "polar-test-token")
     monkeypatch.setenv("COLUMNS", "240")
 
-    def sponsorship(name: str, amount: int, *, platform: SponsorshipPlatform = "github", is_org: bool = False, private: bool = False) -> Sponsorship:
+    def sponsorship(
+        name: str, amount: int, *, platform: SponsorshipPlatform = "github", is_org: bool = False, private: bool = False
+    ) -> Sponsorship:
         return Sponsorship(
             account=Account(name=name, platform=platform, is_org=is_org),
             amount=amount,
@@ -66,25 +68,33 @@ polarfan = [{account = "bob", grant = false}, {account = "carol", grant = true}]
             created=datetime(2026, 1, 1, tzinfo=UTC),
         )
 
-    github_sponsors = Sponsors(sponsorships=[
-        sponsorship("acme", 6, is_org=True),
-        sponsorship("alice", 4),
-        sponsorship("zero", 0),
-        sponsorship("eve", 30, private=True),
-    ])
+    github_sponsors = Sponsors(
+        sponsorships=[
+            sponsorship("acme", 6, is_org=True),
+            sponsorship("alice", 4),
+            sponsorship("zero", 0),
+            sponsorship("eve", 30, private=True),
+        ]
+    )
     polar_sponsors = Sponsors(sponsorships=[sponsorship("polarfan", 5, platform="polar")])
 
     def get_github_sponsors(_self: GitHub, *, exclude_private: bool = False) -> Sponsors:
-        return Sponsors(sponsorships=[sp for sp in github_sponsors.sponsorships if not exclude_private or not sp.private])
+        return Sponsors(
+            sponsorships=[sp for sp in github_sponsors.sponsorships if not exclude_private or not sp.private]
+        )
 
     def get_polar_sponsors(_self: Polar, *, exclude_private: bool = False) -> Sponsors:
-        return Sponsors(sponsorships=[sp for sp in polar_sponsors.sponsorships if not exclude_private or not sp.private])
+        return Sponsors(
+            sponsorships=[sp for sp in polar_sponsors.sponsorships if not exclude_private or not sp.private]
+        )
 
     # Keep real consolidation so organization expansion and grant delegation are exercised.
     monkeypatch.setattr(GitHub, "get_sponsors", get_github_sponsors)
     monkeypatch.setattr(Polar, "get_sponsors", get_polar_sponsors)
     get_org_members = GitHub.get_org_members
-    monkeypatch.setattr(GitHub, "get_org_members", lambda self, org: {"alice", "bob"} if org == "acme" else get_org_members(self, org))
+    monkeypatch.setattr(
+        GitHub, "get_org_members", lambda self, org: {"alice", "bob"} if org == "acme" else get_org_members(self, org)
+    )
 
 
 def test_list_insiders(capsys: pytest.CaptureFixture) -> None:
@@ -116,8 +126,12 @@ def test_list_voters(capsys: pytest.CaptureFixture) -> None:
     assert "zero" not in output
 
 
-@pytest.mark.parametrize(("sponsor", "expected_users"), [("ACME", ("alice", "bob")), ("polarfan@polar", ("bob", "carol"))])
-def test_list_sponsorship_beneficiaries(sponsor: str, expected_users: tuple[str, str], capsys: pytest.CaptureFixture) -> None:
+@pytest.mark.parametrize(
+    ("sponsor", "expected_users"), [("ACME", ("alice", "bob")), ("polarfan@polar", ("bob", "carol"))]
+)
+def test_list_sponsorship_beneficiaries(
+    sponsor: str, expected_users: tuple[str, str], capsys: pytest.CaptureFixture
+) -> None:
     """Select beneficiaries by account and platform, retaining their full voting power."""
     assert cli.main(["sponsors", "list", "--sponsor", sponsor]) == 0
 
@@ -233,7 +247,9 @@ def test_print_sponsors_keeps_data_unchanged(capsys: pytest.CaptureFixture) -> N
     assert not sponsors.beneficiaries
 
 
-def test_polar_organization_without_github_token(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+def test_polar_organization_without_github_token(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
     """A Polar sponsorship can benefit public GitHub organization members without a GitHub token."""
     monkeypatch.delenv("GITHUB_TOKEN")
     monkeypatch.setattr(cli.CommandMain._CONFIG, "sponsors_polar_beneficiaries", {"polarfan": ["&friends"]})
