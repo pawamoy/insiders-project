@@ -150,10 +150,10 @@ class GitHub(_Client):
         self,
         token: An[str, Doc("""A GitHub token. Recommended scopes: `admin:org` and `read:user`.""")],
     ) -> None:
-        """Initialize GitHub API client."""
+        """Initialize the GitHub API client. An empty token allows public lookups."""
         self.http_client: An[httpx.Client, Doc("HTTP client.")] = httpx.Client(
             base_url="https://api.github.com",
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {token}"} if token else {},
         )
 
     def is_org(

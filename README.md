@@ -28,6 +28,16 @@ The `insiders` tool provides several commands that will help you manage projects
 - `insiders project`: Bootstrap public/insiders project pairs on GitHub.
 - `insiders sponsors`: Manage your sponsors (grant/revoke access to private team, etc.).
 
+Query sponsorship benefits with these commands:
+
+```console
+insiders sponsors list --insiders
+insiders sponsors list --voters
+insiders sponsors list --sponsor some-github-account
+insiders sponsors list --sponsor some-polar-account@polar
+insiders sponsors show some-github-user
+```
+
 Run `insiders -h` to see where the configuration file is found. Example configuration:
 
 ```toml

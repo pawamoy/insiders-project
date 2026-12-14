@@ -965,18 +965,9 @@ class CommandSponsors:
     ]
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
-    name="list",
-    help="List sponsors.",
-    description=cleandoc(
-        """
-        List sponsors and non-sponsors benefitting from sponsorships.
-        """,
-    ),
-)
 @dataclass(kw_only=True)
-class CommandSponsorsList:
-    """Command to list sponsors."""
+class _CommandSponsorsQuery:
+    """Shared options for querying sponsors and their beneficiaries."""
 
     github_sponsored_account: An[
         str,
@@ -994,24 +985,24 @@ class CommandSponsorsList:
         list[str],
         cappa.Arg(
             short=False,
-            long=("--ghiu", "--github-include-users"),  # ty:ignore[invalid-argument-type]
+            long=("--ghiu", "--github-include-users", "--iu", "--include-users"),  # ty:ignore[invalid-argument-type]
             default=_FromConfig(Config.sponsors_include_users),  # ty:ignore[invalid-argument-type]
             show_default=f"{Config.sponsors_include_users}",
             group=_GROUP_OPTIONS,
         ),
-        Doc("""Users that should always be in the team."""),
+        Doc("""Users who always get Insiders access."""),
     ] = field(default_factory=list)
 
     exclude_users: An[
         list[str],
         cappa.Arg(
             short=False,
-            long=("--gheu", "--github-exclude-users"),  # ty:ignore[invalid-argument-type]
+            long=("--gheu", "--github-exclude-users", "--eu", "--exclude-users"),  # ty:ignore[invalid-argument-type]
             default=_FromConfig(Config.sponsors_exclude_users),  # ty:ignore[invalid-argument-type]
             show_default=f"{Config.sponsors_exclude_users}",
             group=_GROUP_OPTIONS,
         ),
-        Doc("""Users that should never be in the team."""),
+        Doc("""Users who never get Insiders access."""),
     ] = field(default_factory=list)
 
     github_beneficiaries: An[
@@ -1092,165 +1083,112 @@ class CommandSponsorsList:
         Doc("Only use public sponsorships."),
     ] = False
 
-    sponsorships: An[
-        bool,
-        cappa.Arg(short="-S", long=True, show_default=False, group=_GROUP_OPTIONS),
-        Doc("List sponsorships rather than users/sponsors."),
-    ] = False
-
-    def __call__(self) -> An[int, Doc("Return code.")]:
-        """Run the command."""
-        github_context = GitHub(self.github_token) if self.github_token else nullcontext()
+    def _get_sponsors(self) -> Sponsors:
+        """Fetch sponsorships and resolve their GitHub beneficiaries."""
+        github_context = GitHub(self.github_token)
         polar_context = Polar(self.polar_token) if self.polar_token else nullcontext()
         with github_context as github, polar_context as polar, Console().status("") as status:
             sponsors = Sponsors()
-            if github:
+            if self.github_token:
                 status.update("Fetching sponsors from GitHub")
                 sponsors.merge(github.get_sponsors(exclude_private=self.public))
             if polar:
                 status.update("Fetching sponsors from Polar")
                 sponsors.merge(polar.get_sponsors(exclude_private=self.public))
-            if github:
-                status.update("Consolidating sponsors beneficiaries")
-                github.consolidate_beneficiaries(
-                    sponsors,
-                    {"github": self.github_beneficiaries, "polar": self.polar_beneficiaries},
-                )
-        print_sponsors(sponsors, min_amount=self.minimum_amount, sponsorships=self.sponsorships)
+            status.update("Consolidating sponsors beneficiaries")
+            github.consolidate_beneficiaries(
+                sponsors,
+                {"github": self.github_beneficiaries, "polar": self.polar_beneficiaries},
+            )
+        return sponsors
+
+
+@cappa.command(  # ty:ignore[call-non-callable]
+    name="list",
+    help="List sponsors.",
+    description="List sponsors and users who benefit from sponsorships. Combine filters to narrow the results.",
+)
+@dataclass(kw_only=True)
+class CommandSponsorsList(_CommandSponsorsQuery):
+    """Command to list sponsors."""
+
+    sponsorships: An[
+        bool,
+        cappa.Arg(short="-S", long=True, show_default=False, group=_GROUP_OPTIONS),
+        Doc("List sponsorships and all their beneficiaries."),
+    ] = False
+
+    insiders: An[
+        bool,
+        cappa.Arg(short=False, long=True, show_default=False, group=_GROUP_OPTIONS),
+        Doc("Only list users with Insiders access."),
+    ] = False
+
+    voters: An[
+        bool,
+        cappa.Arg(short=False, long=True, show_default=False, group=_GROUP_OPTIONS),
+        Doc("Only list users with voting power."),
+    ] = False
+
+    sponsor: An[
+        str,
+        cappa.Arg(short=False, long=True, group=_GROUP_OPTIONS),
+        Doc("Only list beneficiaries of ACCOUNT@PLATFORM (default platform: github)."),
+    ] = ""
+
+    def __call__(self) -> An[int, Doc("Return code.")]:
+        """Run the command."""
+        sponsors = self._get_sponsors()
+        print_sponsors(
+            sponsors,
+            min_amount=self.minimum_amount,
+            sponsorships=self.sponsorships,
+            insiders=self.insiders,
+            voters=self.voters,
+            sponsor=self.sponsor,
+            include_users=set(self.include_users),
+            exclude_users=set(self.exclude_users),
+        )
         return 0
 
 
 @cappa.command(  # ty:ignore[call-non-callable]
     name="show",
-    help="Show details about a sponsor/user.",
-    description=cleandoc(
-        """
-        TODO. Show details about a sponsor/user.
-        """,
-    ),
+    help="Show details about a user.",
+    description="Show a GitHub user's Insiders access, voting power, linked sponsorships, and fellow beneficiaries.",
 )
 @dataclass(kw_only=True)
-class CommandSponsorsShow:
-    """Command to show details about a sponsor/user."""
+class CommandSponsorsShow(_CommandSponsorsQuery):
+    """Command to show a user's benefits and linked sponsorships."""
 
-    insiders_team: An[
+    user: An[
         str,
-        cappa.Arg(
-            short=False,
-            long=False,
-            num_args=1,
-            default=_FromConfig(Config.sponsors_insiders_team),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_insiders_team}",
-            group=_GROUP_ARGUMENTS,
-        ),
-        Doc("""The GitHub team to sync."""),
+        cappa.Arg(short=False, long=False, group=_GROUP_ARGUMENTS),
+        Doc("GitHub username to query."),
     ]
-
-    github_sponsored_account: An[
-        str,
-        cappa.Arg(
-            short=False,
-            long=("--ghsa", "--github-sponsored-account"),  # ty:ignore[invalid-argument-type]
-            default=_FromConfig(Config.sponsors_github_sponsored_account),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_github_sponsored_account} or none",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""The sponsored account on GitHub Sponsors."""),
-    ] = ""
-
-    include_users: An[
-        list[str],
-        cappa.Arg(
-            short=False,
-            long=("--iu", "--include-users"),  # ty:ignore[invalid-argument-type]
-            default=_FromConfig(Config.sponsors_include_users),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_include_users}",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""Users that should always be in the team."""),
-    ] = field(default_factory=list)
-
-    exclude_users: An[
-        list[str],
-        cappa.Arg(
-            short=False,
-            long=("--eu", "--exclude-users"),  # ty:ignore[invalid-argument-type]
-            default=_FromConfig(Config.sponsors_exclude_users),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_exclude_users}",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""Users that should never be in the team."""),
-    ] = field(default_factory=list)
-
-    github_beneficiaries: An[
-        dict[str, list[str]],
-        cappa.Arg(
-            short=False,
-            long=("--ghb", "--github-beneficiaries"),  # ty:ignore[invalid-argument-type]
-            default=_FromConfig(Config.sponsors_github_beneficiaries),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_github_beneficiaries}",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""A mapping of users belonging to sponsoring organizations."""),
-    ] = field(default_factory=dict)
-
-    github_token: An[
-        str,
-        cappa.Arg(
-            short=False,
-            long=("--ght", "--github-token"),  # ty:ignore[invalid-argument-type]
-            default=cappa.Env("GITHUB_TOKEN") | _FromConfig(Config.sponsors_github_token),
-            show_default="`GITHUB_TOKEN` env-var or `sponsors.github-token-command` config-value",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""A GitHub token. Recommended scopes: `admin:org` and `read:user`."""),
-    ] = ""
-
-    polar_sponsored_account: An[
-        str,
-        cappa.Arg(
-            short=False,
-            long=("--plsa", "--polar-sponsored-account"),  # ty:ignore[invalid-argument-type]
-            default=_FromConfig(Config.sponsors_polar_sponsored_account),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_polar_sponsored_account} or none",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""The sponsored account on Polar."""),
-    ] = ""
-
-    polar_token: An[
-        str,
-        cappa.Arg(
-            short=False,
-            long=("--plt", "--polar-token"),  # ty:ignore[invalid-argument-type]
-            default=cappa.Env("POLAR_TOKEN") | _FromConfig(Config.sponsors_polar_token),
-            show_default="`POLAR_TOKEN` env-var or `sponsors.polar-token-command` config-value",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""A Polar token. Recommended scopes: `user:read`, `issues:read`, `subscriptions:read`."""),
-    ] = ""
-
-    minimum_amount: An[
-        int,
-        cappa.Arg(
-            short="-m",
-            long=True,
-            default=_FromConfig(Config.sponsors_minimum_amount),  # ty:ignore[invalid-argument-type]
-            show_default=f"{Config.sponsors_minimum_amount} or `{{default}}`",
-            group=_GROUP_OPTIONS,
-        ),
-        Doc("""Minimum amount to be considered an insider."""),
-    ] = 0
-
-    dry_run: An[
-        bool,
-        cappa.Arg(short=False, long=True, group=_GROUP_OPTIONS),
-        Doc("Display the changes that would be made, without making them."),
-    ] = False
 
     def __call__(self) -> An[int, Doc("Return code.")]:
         """Run the command."""
-        raise NotImplementedError("Not implemented yet.")
+        sponsors = self._get_sponsors()
+        known_users = set(sponsors.beneficiaries) | set(self.include_users) | set(self.exclude_users)
+        if self.user.casefold() not in {name.casefold() for name in known_users}:
+            raise cappa.Exit(f"No sponsorships or configured benefits found for user {self.user!r}.", code=1)
+        print_sponsors(
+            sponsors,
+            min_amount=self.minimum_amount,
+            user=self.user,
+            include_users=set(self.include_users),
+            exclude_users=set(self.exclude_users),
+        )
+        print_sponsors(
+            sponsors,
+            min_amount=self.minimum_amount,
+            user=self.user,
+            sponsorships=True,
+            include_users=set(self.include_users),
+            exclude_users=set(self.exclude_users),
+        )
+        return 0
 
 
 @cappa.command(  # ty:ignore[call-non-callable]
