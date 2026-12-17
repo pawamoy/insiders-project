@@ -69,7 +69,7 @@ _GROUP_SUBCOMMANDS = (40, "Subcommands")
 @dataclass(frozen=True)
 class _FromConfig(cappa.ValueFrom):
     def __init__(self, field: Unset | property, /) -> None:
-        attr_name = field.fget.__name__ if isinstance(field, property) else field.name  # ty:ignore[unresolved-attribute]
+        attr_name = field.fget.__name__ if isinstance(field, property) else field.name  # ty:ignore[missing-attribute]
         super().__init__(self._from_config, attr_name=attr_name)
 
     @staticmethod
@@ -82,7 +82,7 @@ class _FromConfig(cappa.ValueFrom):
 # ============================================================================ #
 # Backlog                                                                      #
 # ============================================================================ #
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="backlog",
     help="List the backlog.",
     description=cleandoc(
@@ -234,7 +234,7 @@ class CommandBacklog:
 # ============================================================================ #
 # Index                                                                        #
 # ============================================================================ #
-@cappa.command(name="index", help="Manage the local index.")  # ty:ignore[call-non-callable]
+@cappa.command(name="index", help="Manage the local index.")  # ty:ignore[not-callable]
 @dataclass(kw_only=True)
 class CommandIndex:
     """Command to manage the local index."""
@@ -253,7 +253,7 @@ class CommandIndex:
     ]
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="list",
     help="List insiders repositories.",
     description="List the watched repositories.",
@@ -317,7 +317,7 @@ class CommandIndexList:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="add",
     help="Add insiders repositories.",
     description="Add a repository to the watched repositories.",
@@ -406,7 +406,7 @@ class CommandIndexAdd:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="remove",
     help="Remove insiders repositories.",
     description="Remove a repository from the watched repositories.",
@@ -453,7 +453,7 @@ class CommandIndexRemove:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="update",
     help="Update insiders packages.",
     description="Update watched projects.",
@@ -541,7 +541,7 @@ class CommandIndexUpdate:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="start",
     help="Start the server.",
     description="Start the server in the background.",
@@ -617,7 +617,7 @@ class CommandIndexStart:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="status",
     help="Show the server status.",
     description="Show the server status.",
@@ -637,7 +637,7 @@ class CommandIndexStatus:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="stop",
     help="Stop the server.",
     description="Stop the server.",
@@ -651,7 +651,7 @@ class CommandIndexStop:
         return 0 if Index().stop() else 1
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="logs",
     help="Show the server logs.",
     description="Show the server logs.",
@@ -677,7 +677,7 @@ class CommandIndexLogs:
 # ============================================================================ #
 # Projects                                                                     #
 # ============================================================================ #
-@cappa.command(name="project", help="Manage projects (GitHub and local copies).")  # ty:ignore[call-non-callable]
+@cappa.command(name="project", help="Manage projects (GitHub and local copies).")  # ty:ignore[not-callable]
 @dataclass(kw_only=True)
 class CommandProject:
     """Command to manage projects on GitHub and locally."""
@@ -689,7 +689,7 @@ class CommandProject:
     ]
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="create",
     help="Create public/insiders repositories.",
     description=cleandoc(
@@ -916,7 +916,7 @@ class CommandProjectCreate:
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="check",
     help="Check public/insiders repositories.",
     description=cleandoc(
@@ -934,7 +934,7 @@ class CommandProjectCheck:
         raise cappa.Exit("Not implemented yet.", code=1)
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="register-pypi",
     help="Register a name on PyPI.",
     description=cleandoc(
@@ -1013,7 +1013,7 @@ class CommandProjectPyPIRegister:
 # ============================================================================ #
 # Sponsors                                                                     #
 # ============================================================================ #
-@cappa.command(name="sponsors", help="Manage sponsors.")  # ty:ignore[call-non-callable]
+@cappa.command(name="sponsors", help="Manage sponsors.")  # ty:ignore[not-callable]
 @dataclass(kw_only=True)
 class CommandSponsors:
     """Command to manage sponsors."""
@@ -1163,7 +1163,7 @@ class _CommandSponsorsQuery:
         return sponsors
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="list",
     help="List sponsors.",
     description="List sponsors and users who benefit from sponsorships. Combine filters to narrow the results.",
@@ -1212,7 +1212,7 @@ class CommandSponsorsList(_CommandSponsorsQuery):
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="show",
     help="Show details about a user.",
     description="Show a GitHub user's Insiders access, voting power, linked sponsorships, and fellow beneficiaries.",
@@ -1251,7 +1251,7 @@ class CommandSponsorsShow(_CommandSponsorsQuery):
         return 0
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="team-list",
     help="List members of a team.",
     description=cleandoc(
@@ -1269,7 +1269,7 @@ class CommandSponsorsTeamList:
         raise cappa.Exit("Not implemented yet.", code=1)
 
 
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="team-sync",
     help="Synchronize members of a team with current sponsors.",
     description=cleandoc(
@@ -1440,7 +1440,7 @@ class CommandSponsorsTeamSync:
 # ============================================================================ #
 # Main                                                                         #
 # ============================================================================ #
-@cappa.command(  # ty:ignore[call-non-callable]
+@cappa.command(  # ty:ignore[not-callable]
     name="insiders",
     help="Manage your Insiders projects.",
     description=cleandoc(
@@ -1607,7 +1607,7 @@ def main(
     help_formatter = cappa.HelpFormatter(default_format="Default: {default}.")
 
     try:
-        return cappa.invoke(  # ty:ignore[call-non-callable]
+        return cappa.invoke(  # ty:ignore[not-callable]
             CommandMain,
             argv=args,
             output=output,

@@ -242,7 +242,7 @@ class Config:
             data = tomllib.load(file)
 
         # Check for unknown configuration keys.
-        field_keys = [field.default.key for field in fields(cls)]  # ty:ignore[unresolved-attribute]
+        field_keys = [field.default.key for field in fields(cls)]  # ty:ignore[missing-union-attribute]
         unknown_keys = []
         for top_level_key, top_level_value in data.items():
             for key in top_level_value.keys():  # noqa: SIM118
@@ -257,9 +257,9 @@ class Config:
             **{
                 field.name: cls._get(
                     data,
-                    *field.default.key.split("."),  # ty:ignore[unresolved-attribute]
+                    *field.default.key.split("."),  # ty:ignore[missing-union-attribute]
                     default=field.default,  # ty:ignore[invalid-argument-type]
-                    transform=getattr(cls, field.default.transform or "", None),  # ty:ignore[unresolved-attribute]
+                    transform=getattr(cls, field.default.transform or "", None),  # ty:ignore[missing-union-attribute]
                 )
                 for field in fields(cls)
             },

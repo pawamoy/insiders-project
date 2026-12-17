@@ -23,7 +23,7 @@ import re
 
 import cappa
 from cappa.base import collect
-from cappa.help import generate_arg_groups  # ty:ignore[unresolved-import]
+from cappa.help import generate_arg_groups  # ty:ignore[missing-module-member]
 
 from insiders._internal.cli import CommandBacklog, CommandIndex, CommandMain, CommandProject, CommandSponsors
 

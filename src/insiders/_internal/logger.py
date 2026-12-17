@@ -33,7 +33,7 @@ from loguru import logger
 from typing_extensions import Doc
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Generator
     from pathlib import Path
     from typing import Any
 
@@ -62,8 +62,8 @@ def _run(
     )
     stdout = []
     while True:
-        stdout_line = process.stdout.readline().strip()  # ty:ignore[unresolved-attribute]
-        stderr_line = process.stderr.readline().strip()  # ty:ignore[unresolved-attribute]
+        stdout_line = process.stdout.readline().strip()  # ty:ignore[missing-union-attribute]
+        stderr_line = process.stderr.readline().strip()  # ty:ignore[missing-union-attribute]
         if stdout_line:
             _logger.debug(f"STDOUT: {_double_brackets(stdout_line)}", pkg=args[0])
             stdout.append(stdout_line)
@@ -101,7 +101,7 @@ class _TextBuffer(StringIO):
 def _redirect_output_to_logging(
     stdout_level: An[str, Doc("Log level for standard output.")] = "info",
     stderr_level: An[str, Doc("Log level for standard error.")] = "error",
-) -> Iterator[None]:
+) -> Generator[None]:
     """Redirect standard output and error to logging."""
     with (
         closing(_TextBuffer(getattr(logger, stdout_level))) as new_stdout,
@@ -138,7 +138,7 @@ def _tail(log_file: An[str, Doc("The log file to tail.")]) -> None:
 
 
 def _update_record(record: Record) -> None:
-    record["pkg"] = record["extra"].get("pkg") or (record["name"] or "").split(".", 1)[0]  # ty:ignore[invalid-key]
+    record["pkg"] = record["extra"].get("pkg") or (record["name"] or "").split(".", 1)[0]  # ty:ignore[invalid-typed-dict-key]
 
 
 class _InterceptHandler(logging.Handler):
