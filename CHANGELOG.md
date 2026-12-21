@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [4.2.0](https://github.com/pawamoy/insiders-project/releases/tag/4.2.0) - 2026-12-21
+
+<small>[Compare with 4.1.1](https://github.com/pawamoy/insiders-project/compare/4.1.1...4.2.0)</small>
+
+### Build
+
+- Increase loguru minimum version ([25b861e](https://github.com/pawamoy/insiders-project/commit/25b861e61fa86587ef1a6e24fb0a5cb0280a62fb) by Timothée Mazzucotelli).
+
+### Features
+
+- Allow configuring registry credentials ([8cbae7f](https://github.com/pawamoy/insiders-project/commit/8cbae7ffeb2d2f44032518340f03dad2870d1ac3) by Timothée Mazzucotelli). [Issue-5](https://github.com/pawamoy/insiders-project/issues/5), Co-authored-by: Willem Kokke <mail@willem.net>
+- Add commands to display sponsors info ([0c668f9](https://github.com/pawamoy/insiders-project/commit/0c668f937b19ad89f09253a5bdfb0331c2650929) by Timothée Mazzucotelli). [Issue-2](https://github.com/pawamoy/insiders-project/issues/2)
+
 ## [4.1.1](https://github.com/pawamoy/insiders-project/releases/tag/4.1.1) - 2026-10-06
 
 <small>[Compare with 4.1.0](https://github.com/pawamoy/insiders-project/compare/4.1.0...4.1.1)</small>
